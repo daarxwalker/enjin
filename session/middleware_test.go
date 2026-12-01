@@ -7,10 +7,12 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/daarxwalker/enjin/app"
+	"github.com/daarxwalker/enjin/cookie"
 	"github.com/daarxwalker/enjin/httpx"
 	"github.com/daarxwalker/enjin/infra/cache"
 	"github.com/daarxwalker/enjin/internal/testredis"
@@ -297,6 +299,76 @@ func TestMiddleware(t *testing.T) {
 			require.True(t, exists)
 			require.Equal(t, token, findSessionCookie(t, cookies, store).Value)
 			require.Greater(t, redisClient.TTL(t.Context(), "session:"+token).Val(), time.Hour)
+		},
+	)
+}
+
+func TestSetTTL(t *testing.T) {
+	t.Run(
+		"starts with the configured ttl", func(t *testing.T) {
+			store := session.NewStore(
+				cache.NewClient(cache.NewRedisDriver(testredis.New(t))),
+				session.WithConfig(cookie.WithTTL(time.Hour)),
+			)
+			require.Equal(t, time.Hour, store.TTL())
+		},
+	)
+
+	t.Run(
+		"active session takes over the new ttl", func(t *testing.T) {
+			redisClient := testredis.New(t)
+			store := session.NewStore(cache.NewClient(cache.NewRedisDriver(redisClient)))
+			token, err := store.Seed(t.Context(), session.WithID("user"))
+			require.NoError(t, err)
+			require.NoError(t, store.SetTTL(2*time.Hour))
+			cookies := serveSession(t, store, token, func(http.ResponseWriter, *http.Request) {})
+			require.Equal(t, 7200, findSessionCookie(t, cookies, store).MaxAge)
+			require.Equal(t, 2*time.Hour, redisClient.TTL(t.Context(), "session:"+token).Val())
+		},
+	)
+
+	t.Run(
+		"attach and seed save with the new ttl", func(t *testing.T) {
+			redisClient := testredis.New(t)
+			store := session.NewStore(cache.NewClient(cache.NewRedisDriver(redisClient)))
+			require.NoError(t, store.SetTTL(2*time.Hour))
+			cookies := serveSession(t, store, "", func(w http.ResponseWriter, r *http.Request) {
+				session.Attach(w, r, session.WithID("user"))
+			})
+			attached := findSessionCookie(t, cookies, store)
+			require.Equal(t, 7200, attached.MaxAge)
+			require.Equal(t, 2*time.Hour, redisClient.TTL(t.Context(), "session:"+attached.Value).Val())
+			seeded, err := store.Seed(t.Context(), session.WithID("user"))
+			require.NoError(t, err)
+			require.Equal(t, 2*time.Hour, redisClient.TTL(t.Context(), "session:"+seeded).Val())
+		},
+	)
+
+	t.Run(
+		"rejects a ttl that is not positive", func(t *testing.T) {
+			store := session.NewStore(cache.NewClient(cache.NewRedisDriver(testredis.New(t))))
+			for _, ttl := range []time.Duration{0, -time.Hour} {
+				require.ErrorIs(t, store.SetTTL(ttl), session.ErrInvalidTTL)
+			}
+			require.Equal(t, 30*24*time.Hour, store.TTL())
+		},
+	)
+
+	t.Run(
+		"changes while sessions are served", func(t *testing.T) {
+			store := session.NewStore(cache.NewClient(cache.NewRedisDriver(testredis.New(t))))
+			token, err := store.Seed(t.Context(), session.WithID("user"))
+			require.NoError(t, err)
+			var wg sync.WaitGroup
+			for i := range 10 {
+				wg.Go(func() {
+					require.NoError(t, store.SetTTL(time.Duration(i+1)*time.Hour))
+				})
+				wg.Go(func() {
+					serveSession(t, store, token, func(http.ResponseWriter, *http.Request) {})
+				})
+			}
+			wg.Wait()
 		},
 	)
 }

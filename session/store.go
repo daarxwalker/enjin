@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sync/atomic"
 	"time"
 
 	"github.com/daarxwalker/enjin/cookie"
@@ -19,6 +20,7 @@ type Store struct {
 	log    *slog.Logger
 
 	roles  map[string]*security.Role
+	ttl    atomic.Int64
 	bearer bool
 }
 
@@ -37,7 +39,20 @@ func NewStore(cache cache, options ...StoreOption) *Store {
 	for _, opt := range options {
 		opt(m)
 	}
+	m.ttl.Store(int64(m.cookie.TTL))
 	return m
+}
+
+func (s *Store) SetTTL(ttl time.Duration) error {
+	if ttl <= 0 {
+		return fmt.Errorf("set session ttl %s failed: %w", ttl, ErrInvalidTTL)
+	}
+	s.ttl.Store(int64(ttl))
+	return nil
+}
+
+func (s *Store) TTL() time.Duration {
+	return time.Duration(s.ttl.Load())
 }
 
 func (s *Store) Middleware(next http.Handler) http.Handler {
@@ -92,7 +107,7 @@ func (s *Store) Seed(ctx context.Context, options ...AttachOption) (string, erro
 	for _, option := range options {
 		option(p)
 	}
-	if err := saveProfileToCache(ctx, s.cache, p, s.cookie.TTL); err != nil {
+	if err := saveProfileToCache(ctx, s.cache, p, s.TTL()); err != nil {
 		return zero, fmt.Errorf("seed session failed: %w", err)
 	}
 	return p.Token, nil

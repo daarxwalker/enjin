@@ -78,4 +78,17 @@ func TestConfig(t *testing.T) {
 			t.Fatalf("destroy MaxAge = %d, Value = %q, want negative and empty", destroyed.MaxAge, destroyed.Value)
 		}
 	})
+
+	t.Run("attach with its own ttl", func(t *testing.T) {
+		cfg := cookie.NewConfig(cookie.WithName("x"), cookie.WithTTL(time.Hour))
+		c := written(t, func(w http.ResponseWriter) {
+			cfg.AttachTTL(w, "v", 2*time.Hour)
+		})
+		if c.MaxAge != 7200 || c.Value != "v" {
+			t.Fatalf("MaxAge = %d, Value = %q, want 7200 and v", c.MaxAge, c.Value)
+		}
+		if cfg.TTL != time.Hour {
+			t.Fatalf("TTL = %s, want the configured 1h kept", cfg.TTL)
+		}
+	})
 }

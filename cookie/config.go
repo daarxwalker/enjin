@@ -33,7 +33,11 @@ func (c *Config) Apply(options ...Option) {
 }
 
 func (c *Config) Attach(w http.ResponseWriter, v string) {
-	http.SetCookie(w, c.cookie(v, int(c.TTL.Seconds())))
+	c.AttachTTL(w, v, c.TTL)
+}
+
+func (c *Config) AttachTTL(w http.ResponseWriter, v string, ttl time.Duration) {
+	http.SetCookie(w, c.cookie(v, int(ttl.Seconds())))
 }
 
 func (c *Config) Destroy(w http.ResponseWriter) {

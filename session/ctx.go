@@ -24,12 +24,13 @@ func (c *ctxVal) saveProfile(ctx context.Context, w http.ResponseWriter) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	if err := saveProfileToCache(ctx, c.store.cache, c.profile, c.store.cookie.TTL); err != nil {
+	ttl := c.store.TTL()
+	if err := saveProfileToCache(ctx, c.store.cache, c.profile, ttl); err != nil {
 		c.store.log.ErrorContext(ctx, fmt.Sprintf("save profile to cache failed: %s", err))
 		return
 	}
 	if !c.bearer {
-		c.store.cookie.Attach(w, c.profile.Token)
+		c.store.cookie.AttachTTL(w, c.profile.Token, ttl)
 	}
 }
 
@@ -39,7 +40,8 @@ func (c *ctxVal) refreshProfile(ctx context.Context, w http.ResponseWriter) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	updated, err := c.store.cache.UpdateExpiration(ctx, createCacheKey(c.token), c.store.cookie.TTL)
+	ttl := c.store.TTL()
+	updated, err := c.store.cache.UpdateExpiration(ctx, createCacheKey(c.token), ttl)
 	if err != nil {
 		c.store.log.ErrorContext(ctx, fmt.Sprintf("update session expiration in cache failed: %s", err))
 		return
@@ -53,7 +55,7 @@ func (c *ctxVal) refreshProfile(ctx context.Context, w http.ResponseWriter) {
 		return
 	}
 	if !c.bearer {
-		c.store.cookie.Attach(w, c.token)
+		c.store.cookie.AttachTTL(w, c.token, ttl)
 	}
 }
 

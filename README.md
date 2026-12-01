@@ -309,6 +309,7 @@ session.From(ctx)
 session.Exists(ctx)
 session.Destroy(w, r)
 token, err := store.Seed(ctx, session.WithID(id))
+err = store.SetTTL(8 * time.Hour)
 
 r.With(session.Restrict(security.RequireRole(admin))).Get("admin", "/admin", c.renderAdmin)
 r.With(session.Restrict(security.AnyAccount(), session.WithRedirectName("login"), session.WithRedirectBack())).Get("account", "/account", c.renderAccount)
@@ -317,6 +318,7 @@ r.With(session.Forbid(session.WithRedirectName("home"))).Get("login", "/login", 
 
 - `Attach` always issues a new token (no session fixation); with no options it does nothing.
 - Sliding expiration; a session removed by a parallel logout stays removed.
+- `SetTTL` changes the lifetime at runtime (e.g. from settings in the database); an existing session takes it over on its next request. A ttl that is not positive returns `ErrInvalidTTL`.
 - `WithBearer`: `Authorization: Bearer <token>` first, then the cookie.
 - `WithRedirectBack`: a rejected GET or HEAD redirects to `/login?redirect=/account`, ready for `redirect.FromQuery`; it needs a target such as `WithRedirectName`.
 
@@ -353,6 +355,7 @@ cfg := cookie.NewConfig(
     cookie.WithSecure(false),
 )
 cfg.Attach(w, value)
+cfg.AttachTTL(w, value, 8*time.Hour)
 cfg.Destroy(w)
 ```
 
