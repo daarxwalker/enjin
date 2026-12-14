@@ -709,7 +709,7 @@ app.WithSpec(openapi.New(openapi.WithTitle("API"), openapi.WithVersion("1.0.0"))
 sesClient, err := ses.Connect(ctx, region, accessKey, secret)
 mailer := mail.NewManager(ses.NewDriver(sesClient))
 
-minioClient, err := minio.Connect(endpoint, accessKey, secretKey)
+minioClient, err := minio.Connect(endpoint, accessKey, secretKey, minio.WithTLS(true))
 store := filestore.NewClient(minio.NewDriver(minioClient, "bucket"))
 
 nc, err := nats.Connect(uri)
