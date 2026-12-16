@@ -34,8 +34,8 @@ github.com/aws/aws-sdk-go-v2/service/sts v1.45.6 h1:JvExZWabChDM0qJAirQYGfOYo0nd
 github.com/aws/aws-sdk-go-v2/service/sts v1.45.6/go.mod h1:XZcaQkV2cItp6yEkrwljyaPOf22RuX7T43jxap/FOmM=
 github.com/aws/smithy-go v1.27.8 h1:FR0dxZfIlV7Z8eh2iHfIofdunw382XsDV3Mxt9nUvRY=
 github.com/aws/smithy-go v1.27.8/go.mod h1:YE2RhdIuDbA5E5bTdciG9KrW3+TiEONeUWCqxX9i1Fc=
-github.com/daarxwalker/enjin v0.3.6 h1:GOwbjLp4oucC60uG9bEB3bjWUnyN2CLynpbNqeORCqk=
-github.com/daarxwalker/enjin v0.3.6/go.mod h1:os+w9rKTM7nMZ8ySsRC3pR+t1wrAe+qWxblXgMSbp94=
+github.com/daarxwalker/enjin v0.3.7 h1:vJC3EjYERCfnx9R221domzU8rRHldAvcmo3QkM8C0fE=
+github.com/daarxwalker/enjin v0.3.7/go.mod h1:os+w9rKTM7nMZ8ySsRC3pR+t1wrAe+qWxblXgMSbp94=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
 github.com/preslavrachev/gomjml v0.12.0 h1:woWveeBIQ8OsU1PeCxZO5Y3KL6xJqyV6LdtPlFtn408=
