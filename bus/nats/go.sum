@@ -26,10 +26,10 @@ github.com/cpuguy83/dockercfg v0.3.2 h1:DlJTyZGBDlXqUZ2Dk2Q3xHs/FtnooJJVaad2S9GK
 github.com/cpuguy83/dockercfg v0.3.2/go.mod h1:sugsbF4//dDlL/i+S+rtpIWp+5h0BHJHfjj5/jFyUJc=
 github.com/creack/pty v1.1.24 h1:bJrF4RRfyJnbTJqzRLHzcGaZK1NeM5kTC9jGgovnR1s=
 github.com/creack/pty v1.1.24/go.mod h1:08sCNb52WyoAwi2QDyzUCTgcvVFhUzewun7wtTfvcwE=
-github.com/daarxwalker/enjin v0.3.6 h1:GOwbjLp4oucC60uG9bEB3bjWUnyN2CLynpbNqeORCqk=
-github.com/daarxwalker/enjin v0.3.6/go.mod h1:os+w9rKTM7nMZ8ySsRC3pR+t1wrAe+qWxblXgMSbp94=
-github.com/daarxwalker/enjin/enjintest v0.3.6 h1:MCYUiX64nyTTKcAHZgL2P0nz1z08uoN+yubsrByiwWQ=
-github.com/daarxwalker/enjin/enjintest v0.3.6/go.mod h1:R7gAcZwhTQHZ6Gz4iKPCvqzB+FniNRWLgOTGb2QIqZA=
+github.com/daarxwalker/enjin v0.3.7 h1:vJC3EjYERCfnx9R221domzU8rRHldAvcmo3QkM8C0fE=
+github.com/daarxwalker/enjin v0.3.7/go.mod h1:os+w9rKTM7nMZ8ySsRC3pR+t1wrAe+qWxblXgMSbp94=
+github.com/daarxwalker/enjin/enjintest v0.3.7 h1:DzFlZ93RbRd6IJCIvOthTXHKVePZX8nmvjE+8/Qswrk=
+github.com/daarxwalker/enjin/enjintest v0.3.7/go.mod h1:93VlVimOu0wHuHjUNjxFVr/rR6p3dGhBfr8g9uWQ4+w=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/distribution/reference v0.6.0 h1:0IXCQ5g4/QMHHkarYzh5l+u8T3t73zM5QvfrDyIgxBk=
