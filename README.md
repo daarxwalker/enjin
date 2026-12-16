@@ -8,7 +8,7 @@ Go toolkit for HTTP backends — server-rendered (templ + htmx + Alpine) or JSON
 - Web layer: CSRF, flash, head/assets, theme, cookie consent, redirect, Turnstile, htmx and Alpine helpers
 - OpenAPI 3.1 from route registration
 - Postgres (pgx), Redis/Valkey or Postgres cache, object storage, distributed lock, per-IP limiter, abuse guard
-- Event bus (in-memory or NATS), mail (MJML + templ, SMTP, SES, Brevo), SSE, i18n
+- Event bus (in-memory or NATS), mail (MJML + templ, SMTP, SES, Brevo, Microsoft Graph), SSE, i18n
 
 ```bash
 go get github.com/daarxwalker/enjin
@@ -609,6 +609,7 @@ err = mailer.Send(ctx, mail.Message{
 - Once the server accepts the message, a failed QUIT is only logged, so a retry does not send it twice.
 - SES driver in [mail/ses](#nested-modules).
 - Brevo API driver in `mail/brevo` (core module): `mail.NewManager(brevo.NewDriver(apiKey))`. No embeds and one Reply-To at most; for those use the Brevo SMTP relay: `mail.NewSMTPDriver("smtp-relay.brevo.com", "587", login, smtpKey)`.
+- Microsoft Graph driver in `mail/msgraph` (core module): `mail.NewManager(msgraph.NewDriver(tenantID, clientID, clientSecret))` sends from the Microsoft 365 mailbox in `From` over HTTPS. The application needs `Mail.Send` (application permission, or the Exchange Online role scoped to one mailbox). Requests over `msgraph.MaxRequestSize` (about 2.9 MB of files) fail with `msgraph.ErrMessageTooLarge`; refusals are `*msgraph.SignInError` and `*msgraph.SendError`. `WithoutSentItems()` keeps messages out of Sent Items.
 
 ## limit
 
